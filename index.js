@@ -958,5 +958,16 @@ export function apply(ctx) {
     void autoRecord(store, session, event).catch((error) => console.warn(`${LOG} 自动记录失败：`, error))
   }))
 
-  ctx.effect(() => registerRoutes(ctx, store))
+  // connection 可能比本插件晚挂载；先直接装，缺席时等它出现再装，避免重启后路由丢掉。
+  const installRoutes = (target) => {
+    target.effect(() => registerRoutes(target, store))
+  }
+  const connection = ctx.get('connection')
+  if (connection !== undefined && connection !== null) {
+    installRoutes(ctx)
+  } else if (typeof ctx.inject === 'function') {
+    ctx.inject(['connection'], (child) => {
+      installRoutes(child)
+    })
+  }
 }
