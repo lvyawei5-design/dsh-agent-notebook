@@ -360,10 +360,11 @@ window.__ModuleLoader__.load({
       ])
     }
 
-    function LoadFailed({ t, onRetry }) {
+    function LoadFailed({ t, error, onRetry }) {
       return h('div', { className: 'dsh-nb-empty' }, [
         h('span', { key: 'icon', style: { color: 'var(--dsw-alias-label-tertiary)' } }, h(NotebookGlyph, { size: 28 })),
         h('div', { key: 'text', className: 'dsh-nb-empty-title' }, t('notes.loadFailed')),
+        error ? h('div', { key: 'detail', className: 'dsh-nb-meta', style: { maxWidth: 520, textAlign: 'center' } }, error) : null,
         h('button', {
           key: 'retry',
           type: 'button',
@@ -725,7 +726,7 @@ window.__ModuleLoader__.load({
       if (state === null && notebook.loading) {
         body = h('div', { className: 'dsh-nb-loading' }, t('notes.loading'))
       } else if (state === null) {
-        body = h(LoadFailed, { t, onRetry: () => { void notebook.reload(false) } })
+        body = h(LoadFailed, { t, error: notebook.error, onRetry: () => { void notebook.reload(false) } })
       } else if (tab === 'sessions') {
         body = h(SessionsTab, { t, conversations, act: notebook.act, busy: notebook.busy })
       } else if (tab === 'trash') {
